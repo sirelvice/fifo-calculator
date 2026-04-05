@@ -3,10 +3,10 @@ import { useState } from "react"
 export default function InputForm({ onSubmit, onReset }) {
   const [text, setText] = useState("")
 
-  const handleSubmit = () => {
-    const lines = text.split("\n").filter(Boolean)
+  const parseText = (input) => {
+    const lines = input.split("\n").filter(Boolean)
 
-    const transactions = lines.map(line => {
+    return lines.map(line => {
       const [date, price, type, amount] = line.split(",")
 
       return {
@@ -16,13 +16,29 @@ export default function InputForm({ onSubmit, onReset }) {
         amount: parseFloat(amount)
       }
     })
+  }
 
-    onSubmit(transactions)
+  const handleSubmit = () => {
+    onSubmit(parseText(text))
   }
 
   const handleReset = () => {
     setText("")
     onReset()
+  }
+
+  const handleFileUpload = (e) => {
+    const file = e.target.files[0]
+    if (!file) return
+
+    const reader = new FileReader()
+
+    reader.onload = (event) => {
+      const content = event.target.result
+      setText(content)
+    }
+
+    reader.readAsText(file)
   }
 
   return (
@@ -34,7 +50,7 @@ export default function InputForm({ onSubmit, onReset }) {
         onChange={(e) => setText(e.target.value)}
       />
 
-      <div className="flex gap-3 mt-3">
+      <div className="flex flex-wrap gap-3 mt-3">
         <button
           onClick={handleSubmit}
           className="px-5 py-2 bg-blue-600 hover:bg-blue-500 transition rounded-xl"
@@ -48,6 +64,16 @@ export default function InputForm({ onSubmit, onReset }) {
         >
           Reset
         </button>
+
+        <label className="px-5 py-2 bg-purple-600 hover:bg-purple-500 transition rounded-xl cursor-pointer">
+          Upload CSV
+          <input
+            type="file"
+            accept=".csv"
+            onChange={handleFileUpload}
+            className="hidden"
+          />
+        </label>
       </div>
     </div>
   )
