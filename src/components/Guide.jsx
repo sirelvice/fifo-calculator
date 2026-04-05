@@ -13,22 +13,22 @@ export default function Guide() {
       </button>
 
       {open && (
-        <div className="mt-2 p-4 bg-gray-900 rounded-xl text-sm text-gray-300">
-          <p className="mb-2">
-            Enter transactions in this format:
-          </p>
+        <div className="mt-3 p-4 bg-gray-900 rounded-xl text-sm text-gray-300 space-y-3">
 
-          <pre className="bg-black p-3 rounded mb-3 whitespace-pre-line">
-Date,Price,Type,Amount
+          <p>Enter transactions line by line like this:</p>
+
+          <div className="bg-black p-3 rounded font-mono text-sm whitespace-pre">
+{`Date,Price,Type,Amount
 2024-01-01,100,buy,10
-2024-01-02,200,sell,-5
-          </pre>
+2024-01-02,200,sell,-5`}
+          </div>
 
-          <ul className="list-disc pl-5 space-y-1">
-            <li><b>Buy</b> → positive amount</li>
-            <li><b>Sell</b> → negative amount</li>
-            <li>Transactions must be in chronological order</li>
-          </ul>
+          <div className="space-y-1">
+            <p><b>Buy</b> → positive amount</p>
+            <p><b>Sell</b> → negative amount</p>
+            <p>Transactions must be in chronological order</p>
+          </div>
+
         </div>
       )}
     </div>
