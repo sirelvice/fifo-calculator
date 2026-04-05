@@ -32,19 +32,21 @@ export default function InputForm({ onSubmit, onReset }) {
     if (!file) return
 
     const reader = new FileReader()
-
-    reader.onload = (event) => {
-      const content = event.target.result
-      setText(content)
-    }
-
+    reader.onload = (event) => setText(event.target.result)
     reader.readAsText(file)
   }
 
+  const getToday = () => {
+    const d = new Date()
+    return d.toISOString().split("T")[0]
+  }
+
   const downloadTemplate = () => {
+    const today = getToday()
+
     const template = `Date,Price,Type,Amount
-2024-01-01,100,buy,10
-2024-01-02,200,sell,-5`
+${today},100,buy,10
+${today},200,sell,-5`
 
     const blob = new Blob([template], { type: "text/csv" })
     const url = URL.createObjectURL(blob)
@@ -83,12 +85,7 @@ export default function InputForm({ onSubmit, onReset }) {
 
         <label className="px-5 py-2 bg-purple-600 hover:bg-purple-500 transition rounded-xl cursor-pointer">
           Upload CSV
-          <input
-            type="file"
-            accept=".csv"
-            onChange={handleFileUpload}
-            className="hidden"
-          />
+          <input type="file" accept=".csv" onChange={handleFileUpload} className="hidden" />
         </label>
 
         <button
