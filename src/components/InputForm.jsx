@@ -41,6 +41,22 @@ export default function InputForm({ onSubmit, onReset }) {
     reader.readAsText(file)
   }
 
+  const downloadTemplate = () => {
+    const template = `Date,Price,Type,Amount
+2024-01-01,100,buy,10
+2024-01-02,200,sell,-5`
+
+    const blob = new Blob([template], { type: "text/csv" })
+    const url = URL.createObjectURL(blob)
+
+    const a = document.createElement("a")
+    a.href = url
+    a.download = "fifo_template.csv"
+    a.click()
+
+    URL.revokeObjectURL(url)
+  }
+
   return (
     <div className="p-4 bg-gray-900 rounded-2xl shadow-lg">
       <textarea
@@ -74,6 +90,13 @@ export default function InputForm({ onSubmit, onReset }) {
             className="hidden"
           />
         </label>
+
+        <button
+          onClick={downloadTemplate}
+          className="px-5 py-2 bg-green-600 hover:bg-green-500 transition rounded-xl"
+        >
+          Download Template
+        </button>
       </div>
     </div>
   )
