@@ -21,10 +21,10 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-950 text-white flex justify-center p-6">
+    <div className="min-h-screen bg-gradient-to-br from-gray-950 via-gray-900 to-black text-white flex justify-center p-6">
       <div className="w-full max-w-5xl">
 
-        <h1 className="text-3xl font-bold mb-4">
+        <h1 className="text-3xl font-bold mb-4 tracking-tight">
           FIFO Cost Basis Calculator
         </h1>
 
