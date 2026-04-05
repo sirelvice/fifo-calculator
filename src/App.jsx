@@ -1,6 +1,8 @@
 import { useState } from "react"
 import InputForm from "./components/InputForm"
 import ResultsTable from "./components/ResultsTable"
+import Summary from "./components/Summary"
+import Guide from "./components/Guide"
 import { calculateFIFO } from "./utils/fifoCalculator"
 
 export default function App() {
@@ -13,17 +15,37 @@ export default function App() {
     setTotalProfit(totalProfit)
   }
 
+  const handleReset = () => {
+    setData([])
+    setTotalProfit(0)
+  }
+
   return (
-    <div className="p-6 text-white bg-gray-950 min-h-screen">
-      <h1 className="text-2xl mb-4">
-        FIFO Cost Basis Calculator
-      </h1>
+    <div className="min-h-screen bg-gray-950 text-white flex justify-center p-6">
+      <div className="w-full max-w-5xl">
 
-      <InputForm onSubmit={handleSubmit} />
+        <h1 className="text-3xl font-bold mb-4">
+          FIFO Cost Basis Calculator
+        </h1>
 
-      {data.length > 0 && (
-        <ResultsTable data={data} />
-      )}
+        <Guide />
+
+        <InputForm onSubmit={handleSubmit} onReset={handleReset} />
+
+        {data.length > 0 && (
+          <>
+            <div className="mt-4 text-lg font-semibold">
+              Total Profit:
+              <span className={totalProfit > 0 ? "text-green-400 ml-2" : "text-red-400 ml-2"}>
+                {totalProfit.toFixed(2)}
+              </span>
+            </div>
+
+            <ResultsTable data={data} />
+            <Summary data={data} totalProfit={totalProfit} />
+          </>
+        )}
+      </div>
     </div>
   )
 }
