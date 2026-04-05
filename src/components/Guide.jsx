@@ -18,7 +18,7 @@ export default function Guide() {
             Enter transactions in this format:
           </p>
 
-          <pre className="bg-black p-2 rounded mb-2">
+          <pre className="bg-black p-3 rounded mb-3 whitespace-pre-line">
 Date,Price,Type,Amount
 2024-01-01,100,buy,10
 2024-01-02,200,sell,-5
@@ -27,7 +27,7 @@ Date,Price,Type,Amount
           <ul className="list-disc pl-5 space-y-1">
             <li><b>Buy</b> → positive amount</li>
             <li><b>Sell</b> → negative amount</li>
-            <li>Data must be in chronological order</li>
+            <li>Transactions must be in chronological order</li>
           </ul>
         </div>
       )}
