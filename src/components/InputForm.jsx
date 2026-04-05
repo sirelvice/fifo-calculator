@@ -6,16 +6,20 @@ export default function InputForm({ onSubmit, onReset }) {
   const parseText = (input) => {
     const lines = input.split("\n").filter(Boolean)
 
-    return lines.map(line => {
-      const [date, price, type, amount] = line.split(",")
+    return lines
+      .map(line => line.trim())
+      .filter(line => !line.toLowerCase().startsWith("date,")) // ✅ skip header
+      .map(line => {
+        const [date, price, type, amount] = line.split(",")
 
-      return {
-        date,
-        price: parseFloat(price),
-        type: type.trim().toLowerCase(),
-        amount: parseFloat(amount)
-      }
-    })
+        return {
+          date,
+          price: parseFloat(price),
+          type: type.trim().toLowerCase(),
+          amount: parseFloat(amount)
+        }
+      })
+      .filter(tx => !isNaN(tx.price) && !isNaN(tx.amount)) // ✅ safety filter
   }
 
   const handleSubmit = () => {
