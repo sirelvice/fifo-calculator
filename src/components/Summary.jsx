@@ -14,15 +14,21 @@ export default function Summary({ data }) {
     })
 
   return (
-    <div className="mt-6 bg-gray-900 p-4 rounded-2xl">
+    <div className="mt-6 bg-gray-900 p-4 rounded-2xl shadow-lg">
       <h2 className="text-lg mb-3">Cumulative Profit</h2>
 
-      <ResponsiveContainer width="100%" height={250}>
+      <ResponsiveContainer width="100%" height={320}>
         <LineChart data={chartData}>
           <XAxis dataKey="index" />
           <YAxis />
           <Tooltip />
-          <Line type="monotone" dataKey="profit" stroke="#4ade80" strokeWidth={2} />
+          <Line 
+            type="monotone" 
+            dataKey="profit" 
+            stroke="#4ade80" 
+            strokeWidth={2} 
+            dot={{ r: 5 }}
+          />
         </LineChart>
       </ResponsiveContainer>
     </div>
