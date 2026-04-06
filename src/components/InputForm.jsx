@@ -72,7 +72,7 @@ ${today},200,sell,-5`
         onChange={(e) => setText(e.target.value)}
       />
 
-      <div className="flex flex-wrap gap-3 mt-3">
+      <div className="flex flex-col gap-3 mt-3 sm:flex-row sm:flex-wrap">
         <button
           onClick={handleSubmit}
           className="px-5 py-2 bg-blue-600 hover:bg-blue-500 transition rounded-xl"
