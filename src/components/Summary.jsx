@@ -1,17 +1,19 @@
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recharts"
 
 export default function Summary({ data }) {
-  let cumulative = 0
 
   const chartData = data
     .filter(d => d.profit !== undefined)
-    .map((d, i) => {
-      cumulative += d.profit
-      return {
+    .reduce((acc, curr, i) => {
+      const prev = acc[i - 1]?.profit || 0
+      acc.push({
         index: i + 1,
-        profit: cumulative
-      }
-    })
+        profit: prev + curr.profit
+      })
+      return acc
+    }, [])
+
+  if (chartData.length < 2) return null
 
   return (
     <div className="mt-6 bg-gray-900 p-4 rounded-2xl shadow-lg">
