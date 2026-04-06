@@ -1,6 +1,6 @@
 export default function ResultsTable({ data }) {
   return (
-    <div className="mt-4 space-y-3">
+    <div className="mt-6 space-y-3">
 
       {/* Desktop Table */}
       <div className="hidden md:block">
@@ -23,8 +23,18 @@ export default function ResultsTable({ data }) {
                 <td>{row.amount}</td>
                 <td>{row.cost?.toFixed(2) || "-"}</td>
                 <td>{row.revenue?.toFixed(2) || "-"}</td>
-                <td className={row.profit > 0 ? "text-green-400" : "text-red-400"}>
-                  {row.profit?.toFixed(2) || row.error || "-"}
+                <td
+                  className={
+                    row.profit > 0
+                      ? "text-green-400"
+                      : row.profit < 0
+                      ? "text-red-400"
+                      : ""
+                  }
+                >
+                  {row.profit !== undefined
+                    ? row.profit.toFixed(2)
+                    : row.error || "-"}
                 </td>
               </tr>
             ))}
@@ -63,8 +73,18 @@ export default function ResultsTable({ data }) {
 
             <div className="flex justify-between font-semibold mt-2">
               <span>Profit</span>
-              <span className={row.profit > 0 ? "text-green-400" : "text-red-400"}>
-                {row.profit?.toFixed(2) || row.error || "-"}
+              <span
+                className={
+                  row.profit > 0
+                    ? "text-green-400"
+                    : row.profit < 0
+                    ? "text-red-400"
+                    : ""
+                }
+              >
+                {row.profit !== undefined
+                  ? row.profit.toFixed(2)
+                  : row.error || "-"}
               </span>
             </div>
           </div>
