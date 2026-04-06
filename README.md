@@ -3,7 +3,7 @@
 A modern single-page web application for calculating capital gains using the FIFO (First-In, First-Out) method.
 
 ## 🚀 Live Demo
-(Add your deployed link here)
+https://fifo-calculator-bice.vercel.app
 
 ---
 
