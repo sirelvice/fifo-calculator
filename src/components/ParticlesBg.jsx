@@ -21,33 +21,33 @@ export default function ParticlesBg() {
       options={{
         fullScreen: { enable: false },
         background: {
-          color: { value: "transparent" }
+          color: { value: "transparent" },
         },
         particles: {
           number: {
-            value: 50
+            value: 50,
           },
           color: {
-            value: "#ffffff"
+            value: "#ffffff",
           },
           links: {
             enable: true,
             distance: 120,
             color: "#ffffff",
             opacity: 0.2,
-            width: 1
+            width: 1,
           },
           move: {
             enable: true,
-            speed: 1
+            speed: 1,
           },
           size: {
-            value: { min: 1, max: 3 }
+            value: { min: 1, max: 3 },
           },
           opacity: {
-            value: 0.3
-          }
-        }
+            value: 0.3,
+          },
+        },
       }}
       className="absolute inset-0 z-0"
     />
