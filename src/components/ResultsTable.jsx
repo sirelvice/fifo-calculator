@@ -8,6 +8,7 @@ export default function ResultsTable({ data }) {
           <thead>
             <tr className="text-left border-b border-gray-700">
               <th className="py-2">Date</th>
+              <th>Asset</th>
               <th>Type</th>
               <th>Amount</th>
               <th>Cost</th>
@@ -19,6 +20,7 @@ export default function ResultsTable({ data }) {
             {data.map((row, i) => (
               <tr key={i} className="border-b border-gray-800">
                 <td className="py-2">{row.date}</td>
+                <td>{row.asset || "DEFAULT"}</td>
                 <td>{row.type}</td>
                 <td>{row.amount}</td>
                 <td>{row.cost?.toFixed(2) || "-"}</td>
@@ -52,8 +54,8 @@ export default function ResultsTable({ data }) {
             </div>
 
             <div className="flex justify-between">
-              <span className="text-gray-400">Type</span>
-              <span>{row.type}</span>
+              <span className="text-gray-400">Asset / Type</span>
+              <span>{row.asset || "DEFAULT"} / {row.type}</span>
             </div>
 
             <div className="flex justify-between">

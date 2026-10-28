@@ -1,29 +1,17 @@
+import { parseTransactions } from "../utils/parseTransactions"
 import { useState } from "react"
 
 export default function InputForm({ onSubmit, onReset }) {
   const [text, setText] = useState("")
-
-  const parseText = (input) => {
-    const lines = input.split("\n").filter(Boolean)
-
-    return lines
-      .map(line => line.trim())
-      .filter(line => !line.toLowerCase().startsWith("date,"))
-      .map(line => {
-        const [date, price, type, amount] = line.split(",")
-
-        return {
-          date,
-          price: parseFloat(price),
-          type: type.trim().toLowerCase(),
-          amount: parseFloat(amount)
-        }
-      })
-      .filter(tx => !isNaN(tx.price) && !isNaN(tx.amount))
-  }
+  const [error, setError] = useState("")
 
   const handleSubmit = () => {
-    onSubmit(parseText(text))
+    try {
+      onSubmit(parseTransactions(text))
+      setError("")
+    } catch (err) {
+      setError(err.message)
+    }
   }
 
   const handleReset = () => {
@@ -49,9 +37,9 @@ export default function InputForm({ onSubmit, onReset }) {
   const downloadTemplate = () => {
     const today = getToday()
 
-    const template = `Date,Price,Type,Amount
-${today},100,buy,10
-${today},200,sell,-5`
+    const template = `Date,Asset,Currency,Price,Type,Amount
+${today},BTC,USD,100,buy,10
+${today},BTC,USD,200,sell,-5`
 
     const blob = new Blob([template], { type: "text/csv" })
     const url = URL.createObjectURL(blob)
@@ -73,6 +61,7 @@ ${today},200,sell,-5`
         onChange={(e) => setText(e.target.value)}
       />
 
+      {error && <p role="alert" className="mt-2 text-red-400">{error}</p>}
       <div className="flex flex-col gap-3 mt-3 sm:flex-row sm:flex-wrap">
         <button
           onClick={handleSubmit}
