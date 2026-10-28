@@ -85,3 +85,82 @@ test("CSV rejects malformed quotes and extra columns with useful row numbers", (
     /duplicate columns/,
   )
 })
+
+test("multiple partial sales consume FIFO lots without double-counting", () => {
+  const { results, holdings, totalProfit } = calculateFIFO([
+    tx("2026-01-01", "buy", 4, 10),
+    tx("2026-01-02", "buy", 3, 20),
+    tx("2026-01-03", "sell", -5, 30),
+    tx("2026-01-04", "sell", -1, 40),
+  ])
+  assert.equal(results[2].cost, 60)
+  assert.equal(results[3].cost, 20)
+  assert.equal(totalProfit, 110)
+  assert.equal(holdings[0].amount, 1)
+  assert.equal(holdings[0].cost, 20)
+})
+
+test("editing an earlier purchase recalculates later sales", () => {
+  const rows = [
+    tx("2026-01-01", "buy", 2, 100),
+    tx("2026-01-02", "buy", 3, 150),
+    tx("2026-01-03", "sell", -3, 200),
+  ]
+  const before = calculateFIFO(rows)
+  const edited = calculateFIFO(
+    rows.map((row, index) => (index === 0 ? { ...row, price: 120 } : row)),
+  )
+  assert.equal(before.results[2].cost, 350)
+  assert.equal(edited.results[2].cost, 390)
+  assert.equal(edited.results[2].profit, before.results[2].profit - 40)
+})
+
+test("deleting a required purchase invalidates a later sale", () => {
+  const rows = [
+    tx("2026-01-01", "buy", 3, 100),
+    tx("2026-01-02", "buy", 2, 120),
+    tx("2026-01-03", "sell", -4, 200),
+  ]
+  assert.equal(
+    calculateFIFO(rows).results.some((row) => row.error),
+    false,
+  )
+  const withoutFirstBuy = calculateFIFO(rows.slice(1))
+  assert.match(withoutFirstBuy.results[1].error, /Insufficient inventory/)
+})
+
+test("transaction ordering is enforced per asset and currency", () => {
+  const { results } = calculateFIFO([
+    { ...tx("2026-04-02", "buy", 1, 10), currency: "USD" },
+    { ...tx("2026-04-01", "buy", 1, 10), currency: "KES" },
+    tx("2026-04-01", "buy", 1, 10, "ETH"),
+    { ...tx("2026-04-01", "buy", 1, 10), currency: "USD" },
+  ])
+  assert.equal(results[1].error, undefined)
+  assert.equal(results[2].error, undefined)
+  assert.match(results[3].error, /chronological/)
+})
+
+test("eight-decimal quantities and prices retain precision", () => {
+  const { results, holdings } = calculateFIFO([
+    tx("2026-01-01", "buy", "0.12345678", "1.00000001"),
+    tx("2026-01-02", "sell", "-0.00000001", "2.00000001"),
+  ])
+  assert.equal(results[1].error, undefined)
+  assert.equal(results[1].lotsUsed[0].amount, 0.00000001)
+  assert.equal(holdings[0].amount, 0.12345677)
+  assert.match(
+    calculateFIFO([tx("2026-01-01", "buy", "0.123456789", 1)]).results[0].error,
+    /8 decimal places/,
+  )
+})
+
+test("invalid imported transaction sequence is detectable without changing valid state", () => {
+  const original = [tx("2026-01-01", "buy", 2, 100)]
+  const incoming = parseTransactions(
+    "Date,Asset,Currency,Price,Type,Amount\n2026-01-02,BTC,USD,200,sell,-3",
+  )
+  const check = calculateFIFO(incoming)
+  assert.match(check.results[0].error, /Insufficient inventory/)
+  assert.equal(calculateFIFO(original).holdings[0].amount, 2)
+})
