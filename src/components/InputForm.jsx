@@ -11,7 +11,10 @@ const blank = {
   amount: "",
 }
 const columns = ["date", "asset", "currency", "price", "type", "amount"]
-const escapeCsv = (value) => String(value ?? "")
+const escapeCsv = (value) => {
+  const text = String(value ?? "")
+  return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text
+}
 export default function InputForm({
   onSave,
   onSaveBatch,

@@ -53,3 +53,35 @@ test("CSV parser preserves rows and rejects malformed input", () => {
   assert.equal(parseTransactions("Date,Price,Type,Amount\n2026-01-01,10,buy,2").length, 1)
   assert.throws(() => parseTransactions("Date,Price,Type,Amount\n2026-01-01,10,buy"), /row 2/)
 })
+
+test("CSV accepts quoted headers, fields, CRLF and escaped quotes", () => {
+  const rows = parseTransactions(
+    '\uFEFF"Date","Asset","Currency","Price","Type","Amount"\r\n"2026-01-01","BTC","USD","100","buy","2"\r\n',
+  )
+  assert.equal(rows.length, 1)
+  assert.equal(rows[0].asset, "BTC")
+  assert.equal(rows[0].amount, "2")
+  assert.equal(
+    parseTransactions('Date,Price,Type,Amount\n"2026-01-01",10,buy,2')[0].date,
+    "2026-01-01",
+  )
+})
+
+test("CSV rejects malformed quotes and extra columns with useful row numbers", () => {
+  assert.throws(
+    () => parseTransactions('Date,Price,Type,Amount\n"2026-01-01,10,buy,2'),
+    /row 2: unclosed/,
+  )
+  assert.throws(
+    () => parseTransactions('Date,Price,Type,Amount\n"2026-01-01"oops,10,buy,2'),
+    /row 2: unexpected text/,
+  )
+  assert.throws(
+    () => parseTransactions("Date,Price,Type,Amount\n2026-01-01,10,buy,2,extra"),
+    /row 2: expected 4/,
+  )
+  assert.throws(
+    () => parseTransactions("Date,Price,Type,Amount,Amount\n2026-01-01,10,buy,2,2"),
+    /duplicate columns/,
+  )
+})
