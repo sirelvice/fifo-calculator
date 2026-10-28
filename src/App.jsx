@@ -4,23 +4,18 @@ import ResultsTable from "./components/ResultsTable"
 import { calculateFIFO } from "./utils/fifoCalculator"
 import "./App.css"
 
+import { readTransactions, writeTransactions } from "./utils/transactionStorage"
+
 const STORE = "fifo-transactions-v2"
-const load = () => {
-  try {
-    const data = JSON.parse(localStorage.getItem(STORE) || "[]")
-    return Array.isArray(data) ? data : []
-  } catch {
-    return []
-  }
-}
+const initial = readTransactions(STORE)
 const fmt = (n, currency = "USD") =>
   new Intl.NumberFormat("en-US", { style: "currency", currency, maximumFractionDigits: 2 }).format(
     n,
   )
 export default function App() {
-  const [transactions, setTransactions] = useState(load)
-  const [notice, setNotice] = useState("")
-  const [noticeError, setNoticeError] = useState(false)
+  const [transactions, setTransactions] = useState(initial.transactions)
+  const [notice, setNotice] = useState(initial.warning || "")
+  const [noticeError, setNoticeError] = useState(Boolean(initial.warning))
   const [undo, setUndo] = useState(null)
   const [help, setHelp] = useState(false)
   const [entryMode, setEntryMode] = useState("manual")
@@ -38,16 +33,27 @@ export default function App() {
     }
   })
   const update = (next, message) => {
+    const failure = writeTransactions(STORE, next)
+    if (failure) {
+      setNotice(failure)
+      setNoticeError(true)
+      return failure
+    }
     setUndo(transactions)
     setTransactions(next)
-    localStorage.setItem(STORE, JSON.stringify(next))
     setNotice(message)
     setNoticeError(false)
+    return null
   }
   const restore = () => {
     if (!undo) return
+    const failure = writeTransactions(STORE, undo)
+    if (failure) {
+      setNotice(failure)
+      setNoticeError(true)
+      return
+    }
     setTransactions(undo)
-    localStorage.setItem(STORE, JSON.stringify(undo))
     setUndo(null)
     setNotice("Change undone")
     setNoticeError(false)
@@ -59,7 +65,8 @@ export default function App() {
         : transactions.map((old, i) => (i === editing ? tx : old))
     const invalid = calculateFIFO(next).results.find((r) => r.error)
     if (invalid) return friendlyError(invalid.error)
-    update(next, editing === null ? "Transaction saved" : "Transaction updated")
+    const failure = update(next, editing === null ? "Transaction saved" : "Transaction updated")
+    if (failure) return failure
     setEditing(null)
     return null
   }
@@ -67,8 +74,7 @@ export default function App() {
     const next = [...transactions, ...rows]
     const invalid = calculateFIFO(next).results.find((r) => r.error)
     if (invalid) return friendlyError(invalid.error)
-    update(next, `${rows.length} transactions saved`)
-    return null
+    return update(next, `${rows.length} transactions saved`)
   }
   const friendlyError = (message) => {
     const match = String(message).match(
@@ -92,8 +98,7 @@ export default function App() {
   const importRows = (rows) => {
     const invalid = calculateFIFO(rows).results.find((r) => r.error)
     if (invalid) return invalid.error
-    update(rows, `${rows.length} transactions imported`)
-    return null
+    return update(rows, `${rows.length} transactions imported`)
   }
   const clear = () => {
     if (window.confirm("Delete all saved transactions?")) update([], "All transactions deleted")
