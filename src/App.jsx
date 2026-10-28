@@ -5,38 +5,56 @@ import { calculateFIFO } from "./utils/fifoCalculator"
 import "./App.css"
 
 const STORE = "fifo-transactions-v2"
-function loadTransactions() {
-  try { const value = JSON.parse(localStorage.getItem(STORE) || "[]"); return Array.isArray(value) ? value : [] } catch { return [] }
-}
-const format = (n, currency = "USD") => new Intl.NumberFormat("en-US", { style: "currency", currency, maximumFractionDigits: 2 }).format(n)
-
+const load = () => { try { const data = JSON.parse(localStorage.getItem(STORE) || "[]"); return Array.isArray(data) ? data : [] } catch { return [] } }
+const fmt = (n, currency = "USD") => new Intl.NumberFormat("en-US", { style: "currency", currency, maximumFractionDigits: 2 }).format(n)
 export default function App() {
-  const [transactions, setTransactions] = useState(loadTransactions)
+  const [transactions, setTransactions] = useState(load)
   const [notice, setNotice] = useState("")
+  const [noticeError, setNoticeError] = useState(false)
+  const [undo, setUndo] = useState(null)
+  const [help, setHelp] = useState(false)
+  const [entryMode, setEntryMode] = useState("manual")
+  const [selected, setSelected] = useState(null)
+  const [editing, setEditing] = useState(null)
   const { results, holdings } = useMemo(() => calculateFIFO(transactions), [transactions])
-  const errors = results.filter(row => row.error)
-  const currencies = [...new Set(results.filter(row => !row.error).map(row => row.currency))]
+  const currencies = [...new Set(results.filter(r => !r.error).map(r => r.currency))]
   const totals = currencies.map(currency => {
-    const rows = results.filter(row => !row.error && row.currency === currency && row.type === "sell")
-    const owned = holdings.filter(row => row.currency === currency)
-    return { currency, proceeds: rows.reduce((s, row) => s + row.revenue, 0), gain: rows.reduce((s, row) => s + row.profit, 0), basis: owned.reduce((s, row) => s + row.cost, 0), sells: rows.length }
+    const sells = results.filter(r => !r.error && r.currency === currency && r.type === "sell")
+    return { currency, gain: sells.reduce((s,r) => s + r.profit, 0), proceeds: sells.reduce((s,r) => s + r.revenue, 0), basis: holdings.filter(h => h.currency === currency).reduce((s,h) => s + h.cost, 0) }
   })
-  const update = next => { setTransactions(next); localStorage.setItem(STORE, JSON.stringify(next)); setNotice("") }
-  const add = tx => { update([...transactions, tx]); setNotice("Transaction added") }
-  const remove = index => update(transactions.filter((_, i) => i !== index))
-  const clear = () => { if (window.confirm("Clear all transactions saved in this browser?")) update([]) }
-  return (
-    <div className="app-shell">
-      <header className="topbar"><div className="topbar-inner"><div className="brand"><span className="brand-mark">F<span>↗</span></span><span>fifo<span className="brand-light">calculator</span></span></div><span className="topbar-note">Private by design <span className="online-dot" /></span></div></header>
-      <main className="workspace">
-        <div className="intro"><div><div className="eyebrow">PORTFOLIO TOOLS <span className="eyebrow-separator">/</span> COST BASIS</div><h1>Know what you actually earned.</h1><p>Track buys and sells. Understand your cost basis with first-in, first-out calculations.</p></div><div className="intro-tag">FIFO METHOD <span>●</span></div></div>
-        <div className="section-heading"><div><h2>Overview</h2><p>Calculated from your saved transactions</p></div><span className="quiet-label">{transactions.length} transactions</span></div>
-        {totals.length ? totals.map(t => <div key={t.currency} className="currency-group"><div className="currency-heading">{t.currency} <span>Values are not converted between currencies</span></div><div className="stat-grid"><div className="stat"><span>Realised gain / loss</span><strong className={t.gain > 0 ? "positive" : t.gain < 0 ? "negative" : ""}>{format(t.gain,t.currency)}</strong><small>Across {t.sells} completed sales</small></div><div className="stat"><span>Sale proceeds</span><strong>{format(t.proceeds,t.currency)}</strong><small>Before transaction fees</small></div><div className="stat"><span>Remaining cost basis</span><strong>{format(t.basis,t.currency)}</strong><small>Unrealised holdings at cost</small></div></div></div>) : <div className="empty-overview">Add your first transaction to see your portfolio summary.</div>}
-        <div className="content-grid"><section className="panel"><div className="panel-head"><div><h2>Add transaction</h2><p>Enter a buy or sell to update your ledger.</p></div><span className="panel-icon">＋</span></div><InputForm onAdd={add} onImport={update} existing={transactions} /><div className="privacy-note"><span>◈</span> Your transactions stay in this browser. Export a CSV to keep a backup.</div></section><section className="panel how-panel"><div className="panel-head"><div><h2>How FIFO works</h2><p>First in, first out</p></div><span className="panel-icon">↗</span></div><div className="explain"><div className="step"><span>01</span><p><b>Buy assets</b><small>Each purchase creates a lot at its purchase price.</small></p></div><div className="step"><span>02</span><p><b>Sell assets</b><small>The oldest available lots are used first.</small></p></div><div className="step"><span>03</span><p><b>See your gain</b><small>Sale proceeds minus the FIFO cost basis.</small></p></div></div><p className="fineprint">This calculator estimates gains before fees and taxes. Verify results independently before tax reporting.</p></section></div>
-        <section className="ledger panel"><div className="ledger-head"><div><h2>Transaction history</h2><p>Your buys, sells and FIFO calculations</p></div>{transactions.length > 0 && <button className="text-button danger-text" onClick={clear}>Clear all</button>}</div>{errors.length > 0 && <div className="error-banner" role="alert">{errors.length} transaction{errors.length === 1 ? " has" : "s have"} an issue. Review the highlighted row{errors.length === 1 ? "" : "s"} below.</div>}<ResultsTable data={results} onRemove={remove} />{holdings.some(h => h.amount > 0) && <div className="holdings"><h3>Open positions</h3><div className="holdings-list">{holdings.filter(h => h.amount > 0).map(h => <div key={`${h.asset}-${h.currency}`}><span>{h.asset} <small>· {h.currency}</small></span><span>{h.amount.toLocaleString("en-US", { maximumFractionDigits: 8 })} units <small>· {format(h.cost,h.currency)} at cost</small></span></div>)}</div></div>}</section>
-        {notice && <div className="sr-only" role="status">{notice}</div>}
-        <footer>FIFO Calculator <span>·</span> Simple cost basis tracking for stocks and crypto</footer>
-      </main>
-    </div>
-  )
+  const update = (next, message) => { setUndo(transactions); setTransactions(next); localStorage.setItem(STORE, JSON.stringify(next)); setNotice(message); setNoticeError(false) }
+  const restore = () => { if (!undo) return; setTransactions(undo); localStorage.setItem(STORE, JSON.stringify(undo)); setUndo(null); setNotice("Change undone"); setNoticeError(false) }
+  const save = tx => {
+    const next = editing === null ? [...transactions, tx] : transactions.map((old,i) => i === editing ? tx : old)
+    const invalid = calculateFIFO(next).results.find(r => r.error)
+    if (invalid) return friendlyError(invalid.error)
+    update(next, editing === null ? "Transaction saved" : "Transaction updated")
+    setEditing(null)
+    return null
+  }
+  const saveBatch = rows => {
+    const next = [...transactions, ...rows]
+    const invalid = calculateFIFO(next).results.find(r => r.error)
+    if (invalid) return friendlyError(invalid.error)
+    update(next, `${rows.length} transactions saved`)
+    return null
+  }
+  const friendlyError = message => {
+    const match = String(message).match(/Insufficient inventory: available ([\d.]+), requested ([\d.]+)/)
+    return match ? `This change would leave a sale of ${match[2]} units with only ${match[1]} available. Add or keep the earlier purchase first.` : message
+  }
+  const remove = index => { if (!window.confirm("Delete this transaction? FIFO values will be recalculated.")) return; const next = transactions.filter((_,i) => i !== index); const invalid = calculateFIFO(next).results.find(r => r.error); if (invalid) { setNotice(`Cannot delete: ${friendlyError(invalid.error)}`); setNoticeError(true); return } update(next,"Transaction deleted") }
+  const importRows = rows => { const invalid = calculateFIFO(rows).results.find(r => r.error); if (invalid) return invalid.error; update(rows,`${rows.length} transactions imported`); return null }
+  const clear = () => { if (window.confirm("Delete all saved transactions?")) update([],"All transactions deleted") }
+  return <div className="app">
+    <header className="header"><div className="header-inner"><a className="brand" href="/" aria-label="FIFO Calculator home"><span className="lot-logo" aria-hidden="true"><i/><i/><i/></span> FIFO Calculator</a><nav><button onClick={() => document.getElementById("transaction-form")?.scrollIntoView({behavior:"smooth"})}>Add transaction</button><button onClick={() => {setEntryMode("csv"); document.getElementById("transaction-form")?.scrollIntoView({behavior:"smooth"})}}>Import CSV</button><button onClick={() => setHelp(!help)} aria-expanded={help}>How FIFO works</button></nav></div></header>
+    <main className="main">
+      {help && <section className="help"><div><strong>How FIFO works</strong><p>Each buy creates a lot. When you sell, the oldest available units are sold first. Realised gain or loss equals sale proceeds minus the cost of those units. Results exclude fees and taxes.</p></div><button onClick={() => setHelp(false)} aria-label="Close help">×</button></section>}
+      {totals.length ? totals.map(t => <section className="summary" key={t.currency} aria-label={`${t.currency} summary`}><div><span>Realised gain / loss · {t.currency}</span><strong className={t.gain < 0 ? "negative" : "positive"}>{t.gain > 0 ? "+" : ""}{fmt(t.gain,t.currency)}</strong></div><div><span>Sale proceeds</span><strong>{fmt(t.proceeds,t.currency)}</strong></div><div><span>Remaining cost basis</span><strong>{fmt(t.basis,t.currency)}</strong></div><div><span>Holdings</span><p>{holdings.filter(h => h.currency === t.currency && h.amount > 0).map(h => `${h.amount.toLocaleString("en-US",{maximumFractionDigits:8})} ${h.asset}`).join(" · ") || "None"}</p></div></section>) : <div className="summary-empty">No transactions yet. Your realised gain, sale proceeds and cost basis will appear here.</div>}
+      <section id="transaction-form" className="form-section"><h2>{editing === null ? "Add transaction" : "Edit transaction"}</h2><InputForm onSave={save} onSaveBatch={saveBatch} onImport={importRows} mode={entryMode} onModeChange={setEntryMode} existing={transactions} editing={editing === null ? null : transactions[editing]} onCancel={() => setEditing(null)} /></section>
+      {notice && <div className={`notice ${noticeError ? "notice-error" : ""}`} role={noticeError ? "alert" : "status"}>{notice}{undo && <button onClick={restore}>Undo</button>}</div>}
+      <section className="history"><div className="history-head"><h2>Transactions</h2>{transactions.length > 0 && <button className="quiet" onClick={clear}>Clear all</button>}</div><ResultsTable data={results} onRemove={remove} onEdit={i => {setEditing(i); document.getElementById("transaction-form")?.scrollIntoView({behavior:"smooth"})}} onSelect={setSelected}/></section>
+      {selected !== null && results[selected]?.type === "sell" && <section className="allocation"><div className="history-head"><h2>FIFO lot allocation</h2><button className="quiet" onClick={() => setSelected(null)}>Close</button></div><p>Sale of {Math.abs(results[selected].amount)} {results[selected].asset} on {results[selected].date}</p><div className="table-wrap"><table><thead><tr><th>Lot purchased</th><th>Quantity used</th><th>Unit cost</th><th>FIFO cost</th></tr></thead><tbody>{results[selected].lotsUsed?.map((lot,i) => <tr key={i}><td>{lot.date}</td><td>{lot.amount}</td><td>{fmt(lot.price,results[selected].currency)}</td><td>{fmt(lot.cost,results[selected].currency)}</td></tr>)}</tbody></table></div><p><strong>Realised gain / loss: {fmt(results[selected].profit,results[selected].currency)}</strong></p></section>}
+    </main>
+  </div>
 }
