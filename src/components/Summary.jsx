@@ -1,14 +1,13 @@
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recharts"
 
 export default function Summary({ data }) {
-
   const chartData = data
-    .filter(d => d.profit !== undefined)
+    .filter((d) => d.profit !== undefined)
     .reduce((acc, curr, i) => {
       const prev = acc[i - 1]?.profit || 0
       acc.push({
         index: i + 1,
-        profit: prev + curr.profit
+        profit: prev + curr.profit,
       })
       return acc
     }, [])
@@ -24,13 +23,7 @@ export default function Summary({ data }) {
           <XAxis dataKey="index" />
           <YAxis />
           <Tooltip />
-          <Line 
-            type="monotone" 
-            dataKey="profit" 
-            stroke="#4ade80" 
-            strokeWidth={2} 
-            dot={{ r: 5 }}
-          />
+          <Line type="monotone" dataKey="profit" stroke="#4ade80" strokeWidth={2} dot={{ r: 5 }} />
         </LineChart>
       </ResponsiveContainer>
     </div>
