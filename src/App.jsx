@@ -131,7 +131,7 @@ export default function App() {
             >
               Import CSV
             </button>
-            <button onClick={() => setHelp(!help)} aria-expanded={help}>
+            <button onClick={() => setHelp(!help)} aria-expanded={help} aria-controls="fifo-help">
               How FIFO works
             </button>
           </nav>
@@ -139,7 +139,7 @@ export default function App() {
       </header>
       <main className="main">
         {help && (
-          <section className="help">
+          <section className="help" id="fifo-help">
             <div>
               <strong>How FIFO works</strong>
               <p>

@@ -161,6 +161,7 @@ export default function InputForm({
         <button
           type="button"
           className={mode === "manual" ? "selected" : ""}
+          aria-pressed={mode === "manual"}
           onClick={() => {
             setMode("manual")
             setError("")
@@ -171,6 +172,7 @@ export default function InputForm({
         <button
           type="button"
           className={mode === "csv" ? "selected" : ""}
+          aria-pressed={mode === "csv"}
           onClick={() => {
             setMode("csv")
             setError("")
@@ -297,7 +299,7 @@ export default function InputForm({
       {mode === "manual" && drafts.length > 0 && !editing && (
         <section className="draft-batch" aria-label="Transactions waiting to be saved">
           <div className="batch-heading">
-            <strong>Ready to save ({drafts.length})</strong>
+            <strong aria-live="polite">Ready to save ({drafts.length})</strong>
             <button type="button" className="primary-button" onClick={saveDrafts}>
               Save all {drafts.length}
             </button>
@@ -313,7 +315,7 @@ export default function InputForm({
                   <button
                     type="button"
                     onClick={() => editDraft(i)}
-                    aria-label={`Edit draft ${i + 1}`}
+                    aria-label={`Edit draft ${i + 1}: ${tx.asset} ${tx.type}`}
                   >
                     Edit
                   </button>
@@ -324,7 +326,7 @@ export default function InputForm({
                       if (draftEdit === i) cancelDraftEdit()
                       else if (draftEdit !== null && draftEdit > i) setDraftEdit(draftEdit - 1)
                     }}
-                    aria-label={`Remove draft ${i + 1}`}
+                    aria-label={`Remove draft ${i + 1}: ${tx.asset} ${tx.type}`}
                   >
                     Remove
                   </button>

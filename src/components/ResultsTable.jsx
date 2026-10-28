@@ -44,17 +44,32 @@ export default function ResultsTable({ data, onRemove, onEdit, onSelect }) {
               )}
               {r.error && <p className="row-error">{r.error}</p>}
               <div className="mobile-actions">
-                <button onClick={() => onEdit(i)}>Edit</button>
+                <button
+                  onClick={() => onEdit(i)}
+                  aria-label={`Edit transaction ${i + 1}: ${r.asset} ${r.type}`}
+                >
+                  Edit
+                </button>
                 {r.type === "sell" && !r.error && (
-                  <button onClick={() => onSelect(i)}>View lots</button>
+                  <button
+                    onClick={() => onSelect(i)}
+                    aria-label={`View FIFO lots for transaction ${i + 1}: ${r.asset}`}
+                  >
+                    View lots
+                  </button>
                 )}
-                <button onClick={() => onRemove(i)}>Delete</button>
+                <button
+                  onClick={() => onRemove(i)}
+                  aria-label={`Delete transaction ${i + 1}: ${r.asset} ${r.type}`}
+                >
+                  Delete
+                </button>
               </div>
             </div>
           </details>
         ))}
       </div>
-      <div className="table-scroll">
+      <div className="table-scroll" role="region" aria-label="Transaction history" tabIndex={0}>
         <table className="transactions-table">
           <thead>
             <tr>
@@ -92,11 +107,24 @@ export default function ResultsTable({ data, onRemove, onEdit, onSelect }) {
                   )}
                 </td>
                 <td className="actions-cell">
-                  <button onClick={() => onEdit(i)}>Edit</button>
+                  <button
+                    onClick={() => onEdit(i)}
+                    aria-label={`Edit transaction ${i + 1}: ${r.asset} ${r.type}`}
+                  >
+                    Edit
+                  </button>
                   {r.type === "sell" && !r.error && (
-                    <button onClick={() => onSelect(i)}>Lots</button>
+                    <button
+                      onClick={() => onSelect(i)}
+                      aria-label={`View FIFO lots for transaction ${i + 1}: ${r.asset}`}
+                    >
+                      Lots
+                    </button>
                   )}
-                  <button onClick={() => onRemove(i)} aria-label={`Delete transaction ${i + 1}`}>
+                  <button
+                    onClick={() => onRemove(i)}
+                    aria-label={`Delete transaction ${i + 1}: ${r.asset} ${r.type}`}
+                  >
                     Delete
                   </button>
                 </td>
